@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load dashboard_extras %}
+{% block title %}Clientes en riesgo · Smart Fit{% endblock %}
+{% block crumb %}Clientes en riesgo{% endblock %}
+{% block content %}
+    <div class="page-head">
+        <div>
+            <div class="eyebrow">Seguimiento preventivo</div>
+            <h1>Clientes en riesgo</h1>
+            <p>Socios ordenados según su evaluación más reciente.</p>
+        </div>
+    </div>
+    <form class="toolbar" method="get">
+        <input class="search" type="search" name="q" value="{{ query }}"
+            placeholder="Buscar por código o nombre">
+        <select class="select" name="level">
+            <option value="">Todos los niveles</option>
+            <option value="high" {% if level == 'high' %}selected{% endif %}>Alto</option>
+            <option value="medium" {% if level == 'medium' %}selected{% endif %}>Medio</option>
+            <option value="low" {% if level == 'low' %}selected{% endif %}>Bajo</option>
+        </select>
+        <button class="button" type="submit">Filtrar</button>
+    </form>
+    <section class="panel table-panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Socio</th>
+                        <th>Plan</th>
+                        <th>Nivel</th>
+                        <th>Probabilidad</th>
+                        <th>Factores asociados</th>
+                        <th>Evaluado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for socio in socios %}
+                        <tr>
+                            <td>
+                                <span class="person">{{ socio.code }}</span>
+                                <span class="subtext">{{ socio.first_name }} {{ socio.last_name }}</span>
+                            </td>
+                            <td>{{ socio.get_plan_display }}</td>
+                            <td><span class="badge {% if socio.latest_level == 'high' %}high{% elif socio.latest_level == 'medium' %}medium{% else %}low{% endif %}">{{ socio.latest_level|risk_label }}</span></td>
+                            <td>{{ socio.latest_probability|percent }}%</td>
+                            <td>
+                                {% for factor in socio.latest_factors %}
+                                    {{ factor }}{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    Sin factores disponibles
+                                {% endfor %}
+                            </td>
+                            <td>{{ socio.latest_evaluated_at|date:'d/m/Y H:i' }}</td>
+                            <td>
+                                <a class="button small" href="{% url 'retention:action_create' %}?socio={{ socio.pk }}">Registrar acción</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td class="empty-note" colspan="7">No hay evaluaciones que coincidan con la búsqueda.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

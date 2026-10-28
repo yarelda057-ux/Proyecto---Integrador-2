@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load dashboard_extras %}
+{% block title %}Panel · Smart Fit{% endblock %}{% block crumb %}Panel{% endblock %}
+{% block content %}
+    <div class="page-head">
+        <div>
+            <div class="eyebrow">Vista general de la sede</div>
+            <h1>Panel</h1>
+            <p>Indicadores operativos y seguimiento preventivo de socios.</p>
+        </div>
+    </div>
+    <section class="grid stats">
+        <article class="stat">
+            <div class="stat-label">Socios activos</div>
+            <div class="stat-value">{{ active_count }}</div>
+            <div class="stat-note">Registros de la sede</div>
+        </article>
+        <article class="stat">
+            <div class="stat-label">Socios evaluados</div>
+            <div class="stat-value">{{ evaluated_count }}</div>
+            <div class="stat-note">Con evaluación de riesgo</div>
+        </article>
+        <article class="stat">
+            <div class="stat-label">Riesgo alto</div>
+            <div class="stat-value">{{ high_count }}</div>
+            <div class="stat-note warn">Requieren revisión del equipo</div>
+        </article>
+        <article class="stat">
+            <div class="stat-label">Acciones este mes</div>
+            <div class="stat-value">{{ action_count }}</div>
+            <div class="stat-note">Seguimientos registrados</div>
+        </article>
+    </section>
+    <div class="grid dashboard-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Socios priorizados</h2>
+                    <p>Última evaluación disponible por socio</p>
+                </div><a class="link-button" href="{% url 'retention:risk_list' %}">Ver listado completo</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Socio</th>
+                            <th>Plan</th>
+                            <th>Riesgo</th>
+                            <th>Probabilidad</th>
+                            <th>Evaluado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for socio in high_risk %}
+                            <tr>
+                                <td>
+                                    <span class="person">{{ socio.code }}</span><span class="subtext">{{ socio.first_name }} {{
+                                    socio.last_name }}</span>
+                                </td>
+                                <td>{{ socio.get_plan_display }}</td>
+                                <td><span class="badge high">Alto</span></td>
+                                <td>{{ socio.latest_probability|percent }}%</td>
+                                <td>{{ socio.latest_evaluated_at|date:'d/m/Y' }}</td>
+                                <td><a class="button small"
+   href="{% url 'retention:action_create' %}?socio={{ socio.pk }}">Registrar acción</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="empty-note">Aún no hay evaluaciones de riesgo cargadas.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Distribución del riesgo</h2>
+                    <p>Última evaluación por socio</p>
+                </div>
+            </div>
+            <div class="factor-list">
+                <div class="factor"><span>Alto</span><strong>{{ high_count }}</strong></div>
+                <div class="factor"><span>Medio</span><strong>{{ medium_count }}</strong></div>
+                <div class="factor"><span>Bajo</span><strong>{{ low_count }}</strong></div>
+            </div>
+            <div class="callout">
+                Las alertas ayudan al personal de Retención a priorizar el seguimiento. La evaluación no
+                modifica automáticamente la membresía.
+            </div>
+        </section>
+    </div>
+    <section class="panel activity-panel">
+        <div class="panel-head">
+            <div>
+                <h2>Actividad del equipo</h2>
+                <p>Acciones de retención registradas este mes</p>
+            </div><a class="link-button" href="{% url 'retention:action_list' %}">Ver historial</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Socio</th>
+                        <th>Acción</th>
+                        <th>Resultado</th>
+                        <th>Responsable</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for action in recent_actions %}
+                        <tr>
+                            <td>{{ action.created_at|date:'d/m/Y' }}</td>
+                            <td>{{ action.socio.code }}</td>
+                            <td>{{ action.get_action_type_display }}</td>
+                            <td>{{ action.get_result_display }}</td>
+                            <td>{{ action.responsible.get_full_name|default:action.responsible.email }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty-note">Todavía no se registran acciones este mes.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Acceso del personal · Smart Fit{% endblock %}
+{% block unauthenticated %}
+    <section class="login-screen">
+        <div class="login-box">
+            <div class="brand">
+                <div class="brand-mark">SF</div>
+                <div><strong>SMART FIT</strong><small>Gestión de sede · Mall del Sur</small></div>
+            </div>
+            <h1>Acceso del personal</h1>
+            <p>Ingresa al panel de operaciones y retención.</p>
+            {% if form.non_field_errors %}
+                <div class="login-error" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <form class="login-fields" method="post">
+                {% csrf_token %}
+                <label for="id_username">
+                    Correo institucional
+                    <input id="id_username" name="username" type="email" autocomplete="username"
+                        value="{{ form.username.value|default:'' }}" required autofocus>
+                    {% for error in form.username.errors %}
+                        <span class="login-error">{{ error }}</span>
+                    {% endfor %}
+                </label>
+                <label for="id_password">
+                    Contraseña
+                    <input id="id_password" name="password" type="password"
+                        autocomplete="current-password" required>
+                    {% for error in form.password.errors %}
+                        <span class="login-error">{{ error }}</span>
+                    {% endfor %}
+                </label>
+                <input type="hidden" name="next" value="{{ next }}">
+                <button class="button primary" type="submit">Ingresar al sistema</button>
+            </form>
+            <div class="demo-note">Acceso exclusivo para personal autorizado.</div>
+        </div>
+    </section>
+{% endblock %}
