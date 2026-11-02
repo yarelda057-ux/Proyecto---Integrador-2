@@ -1,0 +1,4 @@
+Algoritmo,Accuracy,Precision,Recall,F1,ROC-AUC
+Arbol de decision,0.836,0.62,0.728,0.67,0.879
+Random Forest,0.878,0.722,0.757,0.739,0.917
+Regresion logistica,0.816,0.576,0.738,0.647,0.855
