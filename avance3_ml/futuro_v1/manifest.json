@@ -1,0 +1,17 @@
+{
+  "rule_version": "future-30-60-v1",
+  "models": {
+    "adherence": {
+      "file": "modelo_adherence_futuro_v1.pkl",
+      "sha256": "afd71161aa03adff3615ddf5fb36a5420d34d7b49b44058559ea23d3de4db9d7"
+    },
+    "permanence": {
+      "file": "modelo_permanence_futuro_v1.pkl",
+      "sha256": "6776f8bf0802ec14dfce2a82fd23169fa871ecc5b22f0c8603b8761704647f0e"
+    },
+    "churn": {
+      "file": "modelo_churn_futuro_v1.pkl",
+      "sha256": "ce77ecd111aa35699b14d09a80bc74c8fb121acc7d1d2b11841183cc59268c03"
+    }
+  }
+}

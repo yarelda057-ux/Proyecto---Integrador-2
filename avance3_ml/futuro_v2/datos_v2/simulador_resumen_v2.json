@@ -1,0 +1,29 @@
+{
+  "dataset_version": "longitudinal-v2",
+  "outcome_rule_version": "future-30-60-v1",
+  "seed": 202611,
+  "n_socios_configurados": 1600,
+  "fecha_inicio_simulacion": "2023-01-01",
+  "fecha_fin_simulacion": "2026-10-31",
+  "total_filas_ventanas": 104266,
+  "socios_unicos_en_ventanas": 1590,
+  "rango_fechas_corte": [
+    "2023-02-05",
+    "2026-08-30"
+  ],
+  "distribucion_objetivos": {
+    "adherencia": {
+      "Media": 42608,
+      "Baja": 40072,
+      "Alta": 21586
+    },
+    "abandono": {
+      "0": 89013,
+      "1": 15253
+    },
+    "permanencia": {
+      "1": 72432,
+      "0": 31834
+    }
+  }
+}

@@ -8,7 +8,7 @@ def roles_required(*roles):
         @login_required
         @wraps(view)
         def wrapped(request, *args, **kwargs):
-            if request.user.role not in roles:
+            if not request.user.is_superuser and request.user.role not in roles:
                 raise PermissionDenied
             return view(request, *args, **kwargs)
         return wrapped

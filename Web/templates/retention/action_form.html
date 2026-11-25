@@ -1,5 +1,8 @@
-{% extends "base.html" %}{% block title %}Registrar acción · Smart Fit{% endblock %}{% block crumb %}Registrar acción{%
-endblock %}
+{% extends "base.html" %}
+
+{% block title %}Registrar acción · Smart Fit{% endblock %}
+{% block crumb %}Registrar acción{% endblock %}
+
 {% block content %}
     <div class="page-head">
         <div>
@@ -8,11 +11,28 @@ endblock %}
             <p>Guarda el contacto realizado y el resultado obtenido.</p>
         </div>
     </div>
+
     <section class="panel form-panel">
-        <form method="post" novalidate>{% csrf_token %}{% for field in form %}<div class="field {% if field.name == 'note' %}full{% endif %}"><label for="{{ field.id_for_label }}">{{
-            field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error
-            }}</span>{% endfor %}</div>{% endfor %}{% if form.non_field_errors %}<div class="field-error">{{
-            form.non_field_errors }}</div>{% endif %}<div class="form-actions"><a class="button" href="{% url 'retention:action_list' %}">Cancelar</a><button class="button primary" type="submit">Guardar acción</button></div>
-</form>
-</section>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="field {% if field.name == 'note' %}full{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="field-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-actions">
+                <a class="button" href="{% url 'retention:action_list' %}">Cancelar</a>
+                <button class="button primary" type="submit">Guardar acción</button>
+            </div>
+        </form>
+    </section>
 {% endblock %}

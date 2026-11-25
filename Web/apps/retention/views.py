@@ -10,13 +10,13 @@ from .forms import RetentionActionForm
 from .models import RetentionAction
 
 
-@roles_required(StaffUser.Role.RETENTION, StaffUser.Role.ADMIN)
+@roles_required(StaffUser.Role.RECEPTION, StaffUser.Role.RETENTION, StaffUser.Role.ADMIN)
 def risk_list(request):
-    socios = socios_with_latest_risk(Socio.objects.all()).exclude(latest_evaluation_id__isnull=True)
+    socios = socios_with_latest_risk(Socio.activos.all()).exclude(latest_evaluation_id__isnull=True)
     query = request.GET.get("q", "").strip()
     level = request.GET.get("level", "").strip()
     if query:
-        socios = socios.filter(Q(code__icontains=query) | Q(first_name__icontains=query) | Q(last_name__icontains=query))
+        socios = socios.filter(Q(dni__icontains=query) | Q(first_name__icontains=query) | Q(last_name__icontains=query))
     if level in RiskEvaluation.Level.values:
         socios = socios.filter(latest_level=level)
     socios = socios.order_by("-latest_probability", "last_name", "first_name")
@@ -34,13 +34,14 @@ def action_create(request):
     initial = {}
     socio_id = request.GET.get("socio")
     if socio_id:
-        initial["socio"] = get_object_or_404(Socio, pk=socio_id).pk
+        initial["socio"] = get_object_or_404(Socio.activos.all(), pk=socio_id).pk
     form = RetentionActionForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         action = form.save(commit=False)
         action.responsible = request.user
-        action.evaluation = action.socio.risk_evaluations.first()
+        action.prediction = action.socio.predictions.filter(run__objective="churn", run__status="completed",run__is_archived=False).order_by("-feature_snapshot__cutoff_date", "-created_at", "-pk").first()
         action.save()
         messages.success(request, "La acción de retención quedó registrada.")
         return redirect("retention:action_list")
     return render(request, "retention/action_form.html", {"form": form})
+

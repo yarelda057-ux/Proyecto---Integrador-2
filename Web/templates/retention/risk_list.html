@@ -12,7 +12,7 @@
     </div>
     <form class="toolbar" method="get">
         <input class="search" type="search" name="q" value="{{ query }}"
-            placeholder="Buscar por código o nombre">
+            placeholder="Buscar por DNI o nombre">
         <select class="select" name="level">
             <option value="">Todos los niveles</option>
             <option value="high" {% if level == 'high' %}selected{% endif %}>Alto</option>
@@ -39,10 +39,10 @@
                     {% for socio in socios %}
                         <tr>
                             <td>
-                                <span class="person">{{ socio.code }}</span>
+                                <span class="person">{{ socio.dni|default:"DNI pendiente" }}</span>
                                 <span class="subtext">{{ socio.first_name }} {{ socio.last_name }}</span>
                             </td>
-                            <td>{{ socio.get_plan_display }}</td>
+                            <td>{{ socio.latest_plan }}</td>
                             <td><span class="badge {% if socio.latest_level == 'high' %}high{% elif socio.latest_level == 'medium' %}medium{% else %}low{% endif %}">{{ socio.latest_level|risk_label }}</span></td>
                             <td>{{ socio.latest_probability|percent }}%</td>
                             <td>
@@ -54,7 +54,7 @@
                             </td>
                             <td>{{ socio.latest_evaluated_at|date:'d/m/Y H:i' }}</td>
                             <td>
-                                <a class="button small" href="{% url 'retention:action_create' %}?socio={{ socio.pk }}">Registrar acción</a>
+                                {% if request.user.role == "admin" or request.user.role == "retention" or request.user.is_superuser %}<a class="button small" href="{% url 'retention:action_create' %}?socio={{ socio.pk }}">Registrar acción</a>{% endif %}
                             </td>
                         </tr>
                     {% empty %}

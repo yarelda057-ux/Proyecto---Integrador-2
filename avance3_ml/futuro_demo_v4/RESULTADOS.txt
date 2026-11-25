@@ -1,0 +1,18 @@
+EVALUACIÓN TEMPORAL CON DATOS SIMULADOS
+Historial: 2022-11-23 a 2026-11-22
+Modelo | Exactitud | F1 macro | F1 base mayoritaria
+adherence | 0.629 | 0.569 | 0.224
+permanence | 0.832 | 0.703 | 0.428
+churn | 0.885 | 0.720 | 0.475
+
+Separación temporal:
+train: {'rows': 3711, 'first_cutoff': '2023-01-21', 'last_cutoff': '2025-09-07', 'members': 225}
+validation: {'rows': 1009, 'first_cutoff': '2025-12-06', 'last_cutoff': '2026-03-06', 'members': 261}
+test: {'rows': 1179, 'first_cutoff': '2026-06-04', 'last_cutoff': '2026-09-02', 'members': 296}
+
+Limitaciones:
+Solo datos sintéticos; no mide precisión con clientes reales.
+Socios repetidos entre períodos para evaluar seguimiento temporal; 24 socios adicionales reservados para demostración.
+Los objetivos se calculan con datos futuros; esos datos no forman parte de las variables de entrada.
+Frecuencias y perfiles del generador son supuestos, no estadísticas verificadas de un gimnasio.
+Probabilidades sin calibración; no interpretar como porcentajes clínicos ni garantías.

@@ -9,14 +9,14 @@ class StaffUserAdmin(UserAdmin):
     form = StaffUserChangeForm
     add_form = StaffUserCreationForm
     ordering = ("email",)
-    list_display = ("email", "first_name", "last_name", "role", "is_active")
+    list_display = ("email", "first_name", "last_name", "phone", "role", "is_active")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
-        ("Datos del personal", {"fields": ("first_name", "last_name", "role")}),
+        ("Datos del personal", {"fields": ("first_name", "last_name", "phone", "role")}),
         ("Permisos", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
         ("Fechas", {"fields": ("last_login", "date_joined")}),
     )
     add_fieldsets = (
-        (None, {"classes": ("wide",), "fields": ("email", "first_name", "last_name", "role", "password1", "password2")}),
+        (None, {"classes": ("wide",), "fields": ("email", "first_name", "last_name", "phone", "role", "password1", "password2")}),
     )
     search_fields = ("email", "first_name", "last_name")

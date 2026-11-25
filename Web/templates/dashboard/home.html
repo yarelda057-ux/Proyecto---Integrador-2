@@ -55,10 +55,10 @@
                         {% for socio in high_risk %}
                             <tr>
                                 <td>
-                                    <span class="person">{{ socio.code }}</span><span class="subtext">{{ socio.first_name }} {{
+                                    <span class="person">{{ socio.dni|default:"DNI pendiente" }}</span><span class="subtext">{{ socio.first_name }} {{
                                     socio.last_name }}</span>
                                 </td>
-                                <td>{{ socio.get_plan_display }}</td>
+                                <td>{{ socio.latest_plan }}</td>
                                 <td><span class="badge high">Alto</span></td>
                                 <td>{{ socio.latest_probability|percent }}%</td>
                                 <td>{{ socio.latest_evaluated_at|date:'d/m/Y' }}</td>
@@ -115,7 +115,7 @@
                     {% for action in recent_actions %}
                         <tr>
                             <td>{{ action.created_at|date:'d/m/Y' }}</td>
-                            <td>{{ action.socio.code }}</td>
+                            <td>{{ action.socio.dni|default:"DNI pendiente" }}</td>
                             <td>{{ action.get_action_type_display }}</td>
                             <td>{{ action.get_result_display }}</td>
                             <td>{{ action.responsible.get_full_name|default:action.responsible.email }}</td>

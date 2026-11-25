@@ -23,3 +23,7 @@ textarea.control{resize:vertical;min-height:96px}
 .messages .notice{margin:0 0 14px}
 .empty-note{text-align:center;padding:24px;color:var(--muted)}
 @media(max-width:700px){.form-panel form{grid-template-columns:1fr}.form-panel .field.full,.form-actions{grid-column:auto}}
+.sidebar{overflow-y:auto;max-height:100vh}.nav-title{margin-top:16px}.form-actions{margin-top:16px}@media(max-width:700px){.sidebar{position:relative;transform:none;width:100%;max-height:260px}.nav{display:flex;flex-wrap:wrap}.nav a{width:auto}.sidebar-bottom{display:none}}
+.field[hidden]{display:none!important}
+
+.demo-date{border:1px solid #dbe8bd;background:#f2f5ec;border-radius:8px;padding:8px 10px;font-size:11px;font-weight:700;color:#52652d;white-space:nowrap}

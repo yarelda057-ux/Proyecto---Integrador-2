@@ -4,3 +4,12 @@ __pycache__/
 db.sqlite3
 staticfiles/
 .env
+
+# Copias locales y manifiestos de pruebas
+backups/
+
+# Estado local de tareas ML
+runtime/
+
+# Base local de simulación académica
+db_demostracion_gradual.sqlite3

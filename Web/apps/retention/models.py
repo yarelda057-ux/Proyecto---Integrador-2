@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from apps.analytics.models import RiskEvaluation
+from apps.analytics.models import Prediction
 from apps.members.models import Socio
 
 
@@ -19,6 +20,7 @@ class RetentionAction(models.Model):
 
     socio = models.ForeignKey(Socio, on_delete=models.PROTECT, related_name="retention_actions")
     evaluation = models.ForeignKey(RiskEvaluation, on_delete=models.SET_NULL, null=True, blank=True, related_name="actions")
+    prediction = models.ForeignKey(Prediction, on_delete=models.SET_NULL, null=True, blank=True, related_name="retention_actions")
     action_type = models.CharField("tipo de acción", max_length=20, choices=Type.choices)
     result = models.CharField("resultado", max_length=20, choices=Result.choices)
     note = models.TextField("nota de seguimiento", blank=True)
@@ -32,4 +34,4 @@ class RetentionAction(models.Model):
         verbose_name_plural = "acciones de retención"
 
     def __str__(self):
-        return f"{self.socio.code} · {self.get_action_type_display()} · {self.created_at:%Y-%m-%d}"
+        return f"{self.socio} · {self.get_action_type_display()} · {self.created_at:%Y-%m-%d}"

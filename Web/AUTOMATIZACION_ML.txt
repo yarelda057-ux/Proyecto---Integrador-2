@@ -1,0 +1,20 @@
+AUTOMATIZACIÓN DEL PROYECTO ACADÉMICO
+Lunes 03:00 (Perú): predicciones de los tres objetivos con corte el domingo y últimos 30 días completos. Se revisa elegibilidad por socio.
+Cada día 03:30: comprobación de períodos terminados (30 días para adherencia/abandono, 60 para permanencia), desde el día posterior al fin. Se asumen registros simulados completos, según el alcance acordado.
+
+INSTALACIÓN EN WINDOWS
+Desde Web: powershell -ExecutionPolicy Bypass -File scripts/instalar_tareas_ml.ps1
+Usa .venv-final. La computadora debe estar encendida y la sesión de Windows iniciada (puede estar bloqueada). No necesita el servidor Django abierto.
+StartWhenAvailable permite recuperar una tarea omitida. Una recuperación semanal usa el lunes de la semana actual; no inventa datos de semanas históricas.
+Las tareas reintentan hasta 3 veces cada 15 minutos tras un fallo. Pueden ejecutarse desde el Programador de tareas con Ejecutar.
+
+COMANDOS
+python manage.py ml_automatizar --mode weekly
+python manage.py ml_automatizar --mode outcomes
+Añadir --dry-run para consultar la fecha planificada sin modificar datos.
+
+Una ejecución completada por objetivo/corte se reutiliza, tanto desde el botón como desde la tarea. Una fallida se reintenta en el mismo registro. Los resultados observados existentes se conservan.
+Los bloqueos de proceso cubren este equipo local. Un despliegue distribuido requerirá coordinación entre servidores.
+Historial técnico: runtime/ml-automation.jsonl. Los resultados se consultan en los módulos habituales. Las tareas automáticas no se atribuyen a un usuario humano.
+Los datos simulados deben extenderse al avanzar las fechas. El supuesto de carga completa no genera actividad futura automáticamente.
+La automatización evalúa los registros existentes al cierre; una corrección posterior no reescribe evaluaciones ya guardadas.

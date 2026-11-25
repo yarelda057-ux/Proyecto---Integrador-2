@@ -34,6 +34,7 @@ class StaffUser(AbstractUser):
     username = None
     email = models.EmailField("correo institucional", unique=True)
     role = models.CharField("rol", max_length=20, choices=Role.choices, default=Role.RETENTION)
+    phone = models.CharField("teléfono", max_length=20, blank=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

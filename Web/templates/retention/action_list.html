@@ -1,6 +1,9 @@
-{% extends "base.html" %}{% block title %}Acciones de retención · Smart Fit{%
-    endblock %}{% block crumb %}Acciones de retención{% endblock %} {% block content
-    %}
+{% extends "base.html" %}
+
+{% block title %}Acciones de retención · Smart Fit{% endblock %}
+{% block crumb %}Acciones de retención{% endblock %}
+
+{% block content %}
     <div class="page-head">
         <div>
             <div class="eyebrow">Seguimiento del equipo</div>
@@ -9,6 +12,7 @@
         </div>
         <a class="button primary" href="{% url 'retention:action_create' %}">Nueva acción</a>
     </div>
+
     <section class="panel table-panel">
         <div class="table-wrap">
             <table>
@@ -19,7 +23,7 @@
                         <th>Acción</th>
                         <th>Resultado</th>
                         <th>Responsable</th>
-                        <th>Próximo seguimiento</th>
+                        <th>Próximo seguimiento</th><th>Predicción asociada</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -27,20 +31,17 @@
                         <tr>
                             <td>{{ action.created_at|date:'d/m/Y H:i' }}</td>
                             <td>
-                                <span class="person">{{ action.socio.code }}</span><span class="subtext">{{
-                                action.socio.first_name }} {{ action.socio.last_name }}</span>
+                                <span class="person">{{ action.socio.dni|default:"DNI pendiente" }}</span>
+                                <span class="subtext">{{ action.socio.first_name }} {{ action.socio.last_name }}</span>
                             </td>
                             <td>{{ action.get_action_type_display }}</td>
                             <td>{{ action.get_result_display }}</td>
-                            <td>
-                                {{ action.responsible.get_full_name|default:action.responsible.email
-                                }}
-                            </td>
-                            <td>{{ action.next_follow_up|date:'d/m/Y'|default:'—' }}</td>
+                            <td>{{ action.responsible.get_full_name|default:action.responsible.email }}</td>
+                            <td>{{ action.next_follow_up|date:'d/m/Y'|default:'—' }}</td><td>{% if action.prediction %}{{ action.prediction.predicted_value }} · {{ action.prediction.created_at|date:"d/m/Y" }}{% else %}Sin predicción vinculada{% endif %}</td>
                         </tr>
                     {% empty %}
                         <tr>
-                            <td class="empty-note" colspan="6">Aún no hay acciones registradas.</td>
+                            <td class="empty-note" colspan="7">Aún no hay acciones registradas.</td>
                         </tr>
                     {% endfor %}
                 </tbody>

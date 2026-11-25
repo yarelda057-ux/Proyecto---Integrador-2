@@ -40,6 +40,7 @@ TEMPLATES = [{
         "django.template.context_processors.request",
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
+        "apps.analytics.demo_clock.stage_date",
     ]},
 }]
 WSGI_APPLICATION = "config.wsgi.application"
@@ -55,7 +56,7 @@ if os.environ.get("DB_ENGINE", "sqlite").lower() in {"postgres", "postgresql"}:
         "CONN_MAX_AGE": 60,
     }}
 else:
-    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": os.environ.get("SMARTFIT_SQLITE_PATH", BASE_DIR / "db.sqlite3")}}
 
 AUTH_USER_MODEL = "accounts.StaffUser"
 AUTH_PASSWORD_VALIDATORS = [

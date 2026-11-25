@@ -1,0 +1,31 @@
+{
+  "dataset_version": "longitudinal-v2",
+  "outcome_rule_version": "future-30-60-v1",
+  "archivos": [
+    {
+      "archivo": "modelo_adherencia_v2.joblib",
+      "sha256": "af5881b77760822f14be9c5a333a66f6a1bceb8af97291904fd092274ab1b682",
+      "bytes": 9668
+    },
+    {
+      "archivo": "modelo_abandono_v2.joblib",
+      "sha256": "a2f0461ae4a764a181db62a65ddd7b1c5484239f3cb3a9e4a242a6aea1cbcc21",
+      "bytes": 4942219
+    },
+    {
+      "archivo": "modelo_permanencia_v2.joblib",
+      "sha256": "0aa31f4097d8f086fad3c2c82feb00c568e6ab3a6012690da7fb288a92098c8b",
+      "bytes": 4446
+    },
+    {
+      "archivo": "evaluacion_v2.json",
+      "sha256": "a406b8af41f904d540e5cee5b40941574e201a2015a1e77fe5739888ed3436af",
+      "bytes": 21879
+    },
+    {
+      "archivo": "resumen_metricas_v2.md",
+      "sha256": "4885a6387f7b0da3ab3316054acbc90434d85c4e756bdd3b01d5935321cfac04",
+      "bytes": 4446
+    }
+  ]
+}

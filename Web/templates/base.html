@@ -1,33 +1,119 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
-    <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101211"><title>{% block title %}Smart Fit · Gestión de sede{% endblock %}</title><link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
-    <body>
-        {% if request.user.is_authenticated %}
-            <div class="app-shell">
-                <aside class="sidebar">
-                    <div class="brand">
-                        <div class="brand-mark">SF</div>
-                        <div><strong>SMART FIT</strong><small>Gestión de sede</small></div>
-                    </div>
-                    <div>
-                        <div class="nav-title">OPERACIÓN</div>
-                        <nav class="nav">
-                            {% if request.user.role != "reception" %}<a class="{% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}"
-   href="{% url 'dashboard:home' %}"><span class="nav-icon">⌂</span>Panel</a>{% endif %}
-                            {% if request.user.role == "retention" or request.user.role == "admin" %}<a class="{% if request.resolver_match.url_name == 'risk_list' %}active{% endif %}"
-   href="{% url 'retention:risk_list' %}"><span class="nav-icon">⚑</span>Clientes en riesgo</a><a class="{% if request.resolver_match.url_name == 'action_list' or request.resolver_match.url_name == 'action_create' %}active{% endif %}"
-   href="{% url 'retention:action_list' %}"><span class="nav-icon">✓</span>Acciones de retención</a>{% endif %}
-                        </nav>
-                    </div>
-                    <div class="sidebar-bottom"><div class="nav-title">CUENTA</div><div class="staff-card"><div class="avatar">{{ request.user.first_name|default:request.user.email|slice:':2'|upper }}</div><div><strong>{{ request.user.get_full_name|default:request.user.email }}</strong><small>{{ request.user.get_role_display }} · Mall del Sur</small></div></div><form method="post"
-      action="{% url 'accounts:logout' %}"
-      class="logout-form">{% csrf_token %}<button class="link-button" type="submit">Cerrar sesión</button></form></div>
-                </aside>
-                <main class="main"><header class="topbar"><div class="crumb">Mall del Sur <span style="padding:0 6px">/</span><b>{% block crumb %}Panel{% endblock %}</b></div><div class="top-right"><span class="branch">Sede Mall del Sur</span><div class="avatar">{{ request.user.first_name|default:request.user.email|slice:':2'|upper }}</div></div></header><div class="content">{% if messages %}<div class="messages">{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}</div>{% endif %}{% block content %}{% endblock %}</div></main>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111111">
+    <title>{% block title %}Smart Fit · Gestión de sede{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sidebar-theme.css' %}?v=20261125b">
+    <script src="{% static 'js/sidebar.js' %}" defer></script>
+</head>
+<body>
+{% if request.user.is_authenticated %}
+{% with current_slug=request.resolver_match.kwargs.slug role=request.user.role %}
+<div class="app-shell">
+    <aside class="sidebar" id="app-sidebar" aria-label="Menú principal">
+        <div class="sidebar-heading">
+            <div class="brand brand-with-logo">
+                <img class="brand-logo" src="{% static 'img/smartfit-logo.svg' %}" alt="Smart Fit" width="170" height="62">
             </div>
-        {% else %}
-            {% block unauthenticated %}{% endblock %}
-        {% endif %}
-    </body>
+            <button class="sidebar-close" type="button" data-sidebar-close aria-label="Cerrar menú">×</button>
+        </div>
+
+        <nav class="nav" aria-label="Módulos del sistema">
+            <details class="nav-group" {% if request.resolver_match.app_name == 'dashboard' or request.resolver_match.app_name == 'retention' %}open{% endif %}>
+                <summary><span class="nav-group-marker">⌂</span><span>Operación</span><span class="nav-chevron" aria-hidden="true"></span></summary>
+                <div class="nav-group-links">
+                    <a class="{% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:home' %}">Panel</a>
+                    {% if role == 'reception' or role == 'retention' or role == 'admin' or request.user.is_superuser %}
+                    <a class="{% if request.resolver_match.url_name == 'risk_list' %}active{% endif %}" href="{% url 'retention:risk_list' %}">Clientes en riesgo</a>
+                    {% endif %}
+                    {% if role == 'retention' or role == 'admin' or request.user.is_superuser %}
+                    <a class="{% if request.resolver_match.url_name == 'action_list' or request.resolver_match.url_name == 'action_create' %}active{% endif %}" href="{% url 'retention:action_list' %}">Acciones de retención</a>
+                    {% endif %}
+                </div>
+            </details>
+
+            <details class="nav-group" {% if current_slug == 'planes' or current_slug == 'socios' or current_slug == 'membresias' or current_slug == 'pagos' or current_slug == 'ingresos' or current_slug == 'instructores' or current_slug == 'clases' or current_slug == 'cronograma' or current_slug == 'reservas' %}open{% endif %}>
+                <summary><span class="nav-group-marker">▦</span><span>Gestión</span><span class="nav-chevron" aria-hidden="true"></span></summary>
+                <div class="nav-group-links">
+                    {% if role == 'reception' or role == 'admin' or request.user.is_superuser %}<a class="{% if current_slug == 'planes' %}active{% endif %}" href="{% url 'module' 'planes' %}">Planes</a>{% endif %}
+                    <a class="{% if current_slug == 'socios' %}active{% endif %}" href="{% url 'module' 'socios' %}">Socios</a>
+                    <a class="{% if current_slug == 'membresias' %}active{% endif %}" href="{% url 'module' 'membresias' %}">Membresías</a>
+                    <a class="{% if current_slug == 'pagos' %}active{% endif %}" href="{% url 'module' 'pagos' %}">Pagos</a>
+                    <a class="{% if current_slug == 'ingresos' %}active{% endif %}" href="{% url 'module' 'ingresos' %}">Ingresos</a>
+                    <a class="{% if current_slug == 'instructores' %}active{% endif %}" href="{% url 'module' 'instructores' %}">Instructores</a>
+                    <a class="{% if current_slug == 'clases' %}active{% endif %}" href="{% url 'module' 'clases' %}">Clases</a>
+                    <a class="{% if current_slug == 'cronograma' %}active{% endif %}" href="{% url 'module' 'cronograma' %}">Cronograma</a>
+                    <a class="{% if current_slug == 'reservas' %}active{% endif %}" href="{% url 'module' 'reservas' %}">Reservas y asistencia</a>
+                </div>
+            </details>
+
+            {% if role != 'reception' or request.user.is_superuser %}
+            <details class="nav-group" {% if current_slug == 'adherencia' or current_slug == 'permanencia' or current_slug == 'abandono' or current_slug == 'resultados' or request.resolver_match.url_name == 'reports' or request.resolver_match.url_name == 'evaluate_case' %}open{% endif %}>
+                <summary><span class="nav-group-marker">◫</span><span>Análisis</span><span class="nav-chevron" aria-hidden="true"></span></summary>
+                <div class="nav-group-links">
+                    {% if role == 'admin' or role == 'retention' or request.user.is_superuser %}
+                    <a class="{% if request.resolver_match.url_name == 'evaluate_case' %}active{% endif %}" href="{% url 'evaluate_case' %}">Evaluar caso</a>
+                    <a class="{% if current_slug == 'adherencia' %}active{% endif %}" href="{% url 'module' 'adherencia' %}">Adherencia</a>
+                    <a class="{% if current_slug == 'permanencia' %}active{% endif %}" href="{% url 'module' 'permanencia' %}">Permanencia</a>
+                    <a class="{% if current_slug == 'abandono' %}active{% endif %}" href="{% url 'module' 'abandono' %}">Abandono</a>
+                    <a class="{% if current_slug == 'resultados' %}active{% endif %}" href="{% url 'module' 'resultados' %}">Resultados observados</a>
+                    {% endif %}
+                    <a class="{% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'reports' %}">Reportes</a>
+                </div>
+            </details>
+            {% endif %}
+
+            {% if role == 'admin' or request.user.is_superuser %}
+            <details class="nav-group" {% if current_slug == 'modelos' or current_slug == 'ejecuciones' or current_slug == 'personal' %}open{% endif %}>
+                <summary><span class="nav-group-marker">⚙</span><span>Administración</span><span class="nav-chevron" aria-hidden="true"></span></summary>
+                <div class="nav-group-links">
+                    <a class="{% if current_slug == 'modelos' %}active{% endif %}" href="{% url 'module' 'modelos' %}">Modelos entrenados</a>
+                    <a class="{% if current_slug == 'ejecuciones' %}active{% endif %}" href="{% url 'module' 'ejecuciones' %}">Ejecuciones ML</a>
+                    <a class="{% if current_slug == 'personal' %}active{% endif %}" href="{% url 'module' 'personal' %}">Personal y roles</a>
+                </div>
+            </details>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="nav-title">CUENTA</div>
+            <div class="staff-card">
+                <div class="avatar">{{ request.user.first_name|default:request.user.email|slice:':2'|upper }}</div>
+                <div><strong>{{ request.user.get_full_name|default:request.user.email }}</strong><small>{{ request.user.get_role_display }} · Mall del Sur</small></div>
+            </div>
+            <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+                {% csrf_token %}<button class="link-button" type="submit">Cerrar sesión</button>
+            </form>
+        </div>
+    </aside>
+
+    <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Cerrar menú"></button>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-start">
+                <button class="mobile-menu" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false" aria-label="Abrir menú">☰</button>
+                <div class="crumb">Mall del Sur <span class="crumb-separator">/</span><b>{% block crumb %}Panel{% endblock %}</b></div>
+            </div>
+            <div class="top-right">
+                {% if demo_last_loaded %}<time class="demo-date" datetime="{{ demo_last_loaded|date:'Y-m-d' }}" aria-label="Datos cargados hasta el {{ demo_last_loaded|date:'d/m/Y' }}">{{ demo_last_loaded|date:"d/m/Y" }}</time>{% endif %}
+                <span class="branch">Sede Mall del Sur</span>
+                <div class="avatar">{{ request.user.first_name|default:request.user.email|slice:':2'|upper }}</div>
+            </div>
+        </header>
+        <div class="content">
+            {% if messages %}<div class="messages">{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}</div>{% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endwith %}
+{% else %}
+{% block unauthenticated %}{% endblock %}
+{% endif %}
+</body>
 </html>

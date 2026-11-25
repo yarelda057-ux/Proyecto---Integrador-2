@@ -17,4 +17,4 @@ class RetentionActionForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["socio"].queryset = Socio.objects.order_by("last_name", "first_name")
+        self.fields["socio"].queryset = Socio.activos.order_by("last_name", "first_name")

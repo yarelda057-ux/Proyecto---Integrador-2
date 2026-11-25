@@ -1,0 +1,32 @@
+ACTUALIZACIÓN 23/11/2026: ya se integró una versión nueva entrenada con future-30-60-v1. Las restricciones de modelos anteriores siguen aplicando al historial anterior. Ver PRUEBAS_ML_FUTURO.txt.
+
+COMPROBACIÓN DE RESULTADOS OBSERVADOS
+
+Acceso: Predicciones > Resultados observados; también desde Resultados e historial de cada algoritmo.
+Permisos: Administrador, Retención y superusuario.
+
+1. Seleccionar la ejecución histórica.
+2. Revisar las fechas observadas. Debe haber terminado todo el período, incluido su último día.
+3. Confirmar registros completos SOLO si se cuenta con todos los ingresos, pagos, membresías y bajas de ese período. Si la simulación termina antes, generar esos datos primero. Esta confirmación es responsabilidad del personal; el sistema no puede deducir si la ausencia de un registro significa que faltó cargarlo.
+4. Pulsar Comprobar períodos terminados. El cálculo es automático al pulsar, sin tarea diaria programada.
+5. Consultar resultado, comparación y evidencia. Se conserva el resultado comprobado; repetir el botón no lo sobrescribe. Los registros manuales anteriores se conservan y no cuentan en las métricas nuevas.
+
+REGLAS future-30-60-v1
+La ventana comienza el día posterior al corte de la ficha, incluso si una predicción histórica se ejecutó después.
+Adherencia: 30 días futuros, contando fechas locales distintas con ingreso. Alta >=15, Media 7-14, Baja 0-6.
+Abandono: 30 días futuros. Baja definitiva documentada en el período, o al final más de 7 días sin membresía pagada tras su vencimiento. Una renovación efectiva antes del cierre evita esta segunda condición aunque haya habido un intervalo mayor de 7 días.
+Permanencia: 60 días futuros. Ningún intervalo sin cobertura de membresía pagada mayor de 7 días y membresía vigente al cierre. Baja definitiva en el período implica no cumplimiento.
+Vencimiento inclusivo: una membresía que vence el 10 cubre ese día. Los días 11 al 17 son siete días sin membresía. Renovar con inicio el 18 conserva el límite de siete días.
+Los pagos posteriores a la fecha observada no cubren retrospectivamente el período.
+Una cancelación sin fecha de cambio de plan ni baja documentada requiere revisión: no se inventa su fecha.
+Los períodos congelados pagados se cuentan como continuidad contractual; la asistencia se mide por ingresos reales registrados.
+
+BAJA DEFINITIVA OBSERVADA
+Se documenta en Resultados observados, con socio, fecha, motivo y personal que registra.
+No equivale a baja lógica ni a cambio de plan, y no modifica automáticamente pagos ni membresías: documenta un hecho para evaluación. La gestión operativa de cancelación sigue siendo un flujo aparte.
+
+COMPATIBILIDAD ML
+Los modelos existentes se conservan con sus objetivos anteriores. No se modificaron ni reentrenaron los archivos entrenados.
+Solo un modelo entrenado y validado con estas reglas debe declarar metrics["outcome_rule_version"] = "future-30-60-v1". No añadir esa marca a los modelos antiguos para forzar su comparación.
+Hasta entonces se calculan resultados observados, pero se muestran como No comparable, excluidos de aciertos y errores.
+Siguiente etapa: completar historia simulada coherente, generar etiquetas futuras con estas reglas, separar entrenamiento y prueba por fechas y reentrenar/evaluar.

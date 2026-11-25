@@ -1,0 +1,43 @@
+MODELOS FUTUROS Y DEMOSTRACIÓN — VERSIÓN 1
+
+Qué se completó
+- Historial sintético del 23/11/2022 al 22/11/2026: 320 personas ficticias y 7.590 ventanas.
+- Variables calculadas con el pasado y objetivos calculados con 30/60 días posteriores.
+- 296 socios para desarrollo y evaluación temporal; 24 personas distintas reservadas para la demostración web.
+- Modelos: árbol de decisión (adherencia), regresión logística (permanencia), Random Forest (abandono).
+- Regla compartida future-30-60-v1. Validada contra el cálculo de resultados observados de Django.
+- Versiones anteriores conservadas. El manifiesto de avance3_ml/futuro_v1 selecciona los nuevos modelos y verifica sus hashes.
+
+Cómo probar en la web
+1. Entrar como Administrador o Retención.
+2. En cualquiera de los tres módulos, seleccionar el corte 24/08/2026: es una reconstrucción histórica ejecutada ahora, no una ejecución realizada realmente en agosto.
+3. Abrir Ver comprobación y resultado observado. Hay 23 resultados comprobados por objetivo; sus períodos futuros ya finalizaron y los datos simulados están completos.
+4. Seleccionar los cortes 15/11/2026 y 22/11/2026 para comparar los datos utilizados y los resultados. Si una categoría no cambia, revisar la probabilidad y la ficha; no se fuerza un cambio artificial de resultado.
+5. Estos cortes recientes quedan pendientes de comprobar; no deben inventarse datos del futuro para aprobarlos.
+6. Los socios de esta muestra tienen apellido Simulado y DNI 97000xxx. El socio 319 es reciente y no tiene 30 días, por eso queda excluido.
+7. Solo Administrador y superusuario pueden ejecutar nuevas predicciones. Retención puede consultar y comprobar los resultados.
+
+Datos preservados
+Se conservaron los 31 socios y las 530 predicciones anteriores. Se añadieron 24 socios, 207 predicciones y 69 comprobaciones históricas.
+La base de trabajo sigue siendo SQLite. Hay respaldo previo e identificadores de la importación en backups/importacion_futuro_v1.json.
+Los registros anteriores no se ampliaron ni sobrescribieron. Pueden quedar pendientes de datos recientes; la nueva muestra cubre hasta el 22/11/2026.
+El historial completo para entrenamiento está en avance3_ml/futuro_v1/historial.json.gz; las ventanas, en ventanas.json.gz. No es necesario cargar los 320 socios en la base operativa.
+
+Evaluación temporal independiente de la demostración
+Entrenamiento: 3.711 ventanas, cortes del 21/01/2023 al 07/09/2025.
+Validación: 1.009 ventanas, cortes del 06/12/2025 al 06/03/2026. Solo esta parte se usó para elegir parámetros.
+Prueba: 1.179 ventanas, cortes del 04/06/2026 al 02/09/2026. No se ajustaron modelos después de verla.
+Se dejan más de 60 días entre cortes de cada grupo para que sus períodos objetivo no se superpongan.
+Una misma persona puede aparecer en fechas distintas; se evalúa seguimiento temporal, no independencia entre todas las filas.
+
+Resultados (datos simulados, NO precisión real)
+Adherencia: exactitud 62,9 %, F1 macro 0,569. Solo detecta el 32,5 % de los casos de adherencia alta.
+Permanencia: exactitud 80,7 %, F1 macro 0,647. Solo detecta el 26,7 % de los casos sin continuidad.
+Abandono: exactitud 87,4 %, F1 macro 0,683. Detecta 58 de 112 abandonos (51,8 %), omite 54 y genera 95 falsas alertas. Precisión de la clase abandono: 37,9 %.
+Los modelos superan la base mayoritaria en F1 macro, pero no deben presentarse como modelos de alta fiabilidad ni como listos para operación real.
+La evaluación detallada se conserva en avance3_ml/futuro_v1/evaluacion.json y RESULTADOS.txt, y se resume al final de cada pantalla de predicciones.
+
+Pendiente de mejora
+Mejorar detección de clases minoritarias usando únicamente entrenamiento/validación. Considerar variables contractuales conocidas al corte (días hasta vencimiento, duración adquirida, renovaciones previas) con cambios versionados en la ficha y en los modelos.
+Si se hacen ajustes tras analizar esta prueba, reservar un nuevo conjunto independiente para la evaluación final. No modificar la simulación para inflar las métricas.
+No se incorporó automatización diaria ni se alteraron las reglas operativas de ingreso/membresía.

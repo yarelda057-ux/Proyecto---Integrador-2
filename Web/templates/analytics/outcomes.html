@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block crumb %}Resultados observados{% endblock %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow">SEGUIMIENTO DE PREDICCIONES</span><h1>Resultados observados</h1><p>Compara cada predicción con lo ocurrido después de su corte. Su ficha de entrada se conserva.</p></div></div>
+<p class="notice">Comprobación automática diaria a las 03:30 (Perú). Se evalúan los períodos terminados de 30 o 60 días. El botón permite adelantar la revisión de los que ya terminaron.</p>
+<section class="panel"><h2>Seleccionar historial</h2>
+<form method="get" class="toolbar"><label for="run">Ejecución</label><select id="run" name="run" class="select">{% for item in runs %}<option value="{{ item.pk }}" {% if item.pk == run.pk %}selected{% endif %}>{{ item.get_objective_display }} · corte {{ item.period_end|date:"d/m/Y" }} · #{{ item.pk }}</option>{% endfor %}</select><button class="button">Consultar</button></form>
+<p>Adherencia: siguientes 30 días, alta ≥ 15 días de ingreso, media 7–14 y baja 0–6. Varios ingresos en un día cuentan una sola vez.</p>
+<p>Abandono: siguientes 30 días, baja definitiva o más de 7 días sin membresía al cierre. Permanencia: siguientes 60 días, ningún intervalo sin membresía mayor de 7 días y membresía vigente al cierre.</p>
+<p>Un período no se comprueba hasta el día posterior a su finalización. El margen de renovación no habilita el ingreso al gimnasio.</p>
+{% if run %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="verify"><p>Supuesto del proyecto académico: los registros del período están completos y correctamente cargados. La comprobación compara la predicción con esos registros cuando termina su período de observación.</p><button class="button primary">Comprobar períodos terminados</button></form>{% endif %}
+</section>
+<section class="panel" style="margin-top:20px"><h2>Comprobaciones</h2><p>Aciertos: {{ hits }} · Errores: {{ misses }} · Comparaciones válidas: {{ comparable }}. Los modelos anteriores y los registros manuales quedan excluidos de estas cifras.</p>
+<div class="table-wrap"><table><thead><tr><th>Socio / predicción</th><th>Período observado</th><th>Estado</th><th>Resultado real</th><th>Comparación y evidencia</th></tr></thead><tbody>
+{% for prediction, info in page %}<tr><td>{{ prediction.socio }}<br>{{ prediction.predicted_value }}</td><td>{{ info.start|date:"d/m/Y" }} — {{ info.end|date:"d/m/Y" }}</td><td>{{ info.status }}</td><td>{{ info.value }}</td><td>{{ info.comparison }}<p>{{ info.detail }}</p>{% if info.saved %}<details><summary>Ver evidencia del resultado</summary>{% for key, value in info.evidence %}<p>{{ key }}: {{ value }}</p>{% endfor %}</details>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">No hay predicciones disponibles.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if page.has_previous %}<a class="button" href="?run={{ run.pk }}&page={{ page.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="button" href="?run={{ run.pk }}&page={{ page.next_page_number }}">Siguiente</a>{% endif %}
+</section>
+<section class="panel" style="margin-top:20px"><h2>Baja definitiva observada</h2><p>Registra únicamente una salida definitiva confirmada. Cambiar de plan, vencer una membresía o dar de baja lógica una ficha no equivale automáticamente a este hecho. No reemplaza la gestión operativa de cancelación de membresías.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="departure">{{ form.as_p }}<button class="button">Registrar baja observada</button></form>
+<h3>Últimas bajas documentadas</h3>{% for departure in departures %}<p>{{ departure.socio }} · {{ departure.effective_on|date:"d/m/Y" }} · {{ departure.reason }} · Registró: {{ departure.recorded_by }}</p>{% empty %}<p>Sin bajas definitivas documentadas.</p>{% endfor %}</section>
+{% endblock %}

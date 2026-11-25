@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Acceso del personal · Smart Fit{% endblock %}
 {% block unauthenticated %}
     <section class="login-screen">
         <div class="login-box">
-            <div class="brand">
-                <div class="brand-mark">SF</div>
-                <div><strong>SMART FIT</strong><small>Gestión de sede · Mall del Sur</small></div>
+            <div class="brand brand-with-logo login-brand">
+                <img class="brand-logo" src="{% static 'img/smartfit-logo.svg' %}" alt="Smart Fit" width="180" height="66">
+                <small>Gestión de sede · Mall del Sur</small>
             </div>
             <h1>Acceso del personal</h1>
             <p>Ingresa al panel de operaciones y retención.</p>

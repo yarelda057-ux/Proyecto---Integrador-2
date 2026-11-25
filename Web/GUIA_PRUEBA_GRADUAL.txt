@@ -1,0 +1,41 @@
+PRUEBA ACADÉMICA — HISTORIA SIMULADA COMPLETA
+Fecha de preparación: 25/11/2026 (hora de Lima).
+
+Base aislada: db_demostracion_gradual.sqlite3. La base habitual db.sqlite3 no se modificó.
+Respaldo anterior: backups/demo_antes_presentacion_20261125_142341.sqlite3.
+Se conservaron las 7 cuentas del personal y los catálogos de planes, clases e instructores.
+
+HISTORIA CARGADA
+Datos diarios completos: 01/07/2026–24/11/2026. El 25/11 aún está en curso.
+550 socios ingresaron en distintas fechas. Al cierre: 500 activos y 50 con baja.
+15 479 ingresos, 1 888 pagos, 1 738 membresías, 3 481 reservas y 48 222 registros diarios de uso de app.
+Las visitas siguen rutinas distintas; hay usuarios constantes, ocasionales, en descenso, en recuperación y con renovaciones tardías.
+
+PREDICCIONES
+17 cortes semanales por objetivo (51 ejecuciones, 14 025 predicciones).
+Primer corte con socios elegibles: 02/08/2026. Último corte: 22/11/2026.
+En el último corte hay 500 predicciones por objetivo.
+Cada corte tiene una sola versión activa por objetivo; no hay ejecuciones archivadas en esta base nueva.
+Adherencia: longitudinal-demo-v3, versión 947da02ba3a20bb5.
+Permanencia: longitudinal-v2, versión 0aa31f4097d8f086.
+Abandono: longitudinal-demo-v4, versión ed34437c5ceaf528.
+Los nombres de versión son distintos porque los tres modelos se entrenaron por separado.
+
+COMPROBACIÓN HASTA EL 25/11/2026
+Objetivo       Comprobadas  Aciertos  Errores  Exactitud
+Adherencia            2405      1645      760     68,4 %
+Permanencia           1128       764      364     67,7 %
+Abandono              2405      1990      415     82,7 %
+Total: 5 938 resultados observados guardados.
+Las predicciones recientes siguen pendientes hasta completar sus 30 días futuros (adherencia y abandono) o 60 días (permanencia).
+Estas cifras corresponden exclusivamente a datos simulados. No demuestran rendimiento con socios reales; tampoco se reentrenaron los modelos al generar esta historia.
+
+VER EN EL SISTEMA
+Abrir http://127.0.0.1:8001/ e iniciar sesión con una cuenta ya existente.
+El puerto 8001 usa esta base de demostración. El puerto 8000 puede usar otra base.
+En Análisis > Adherencia, Permanencia o Abandono, cambiar la ejecución/corte para recorrer las predicciones guardadas.
+En Análisis > Resultados observados, elegir un corte antiguo para ver aciertos y errores. Los cortes nuevos muestran Pendiente hasta terminar su horizonte futuro.
+En Evaluar caso, usar el mismo DNI, corte y datos del socio para consultar el modelo activo. La predicción histórica se conserva en su ejecución original.
+Si hay que reiniciar el servidor: desde Web ejecutar en PowerShell: powershell -ExecutionPolicy Bypass -File scripts/iniciar_demo_gradual.ps1
+
+El escenario fue generado con semilla fija y sin usar las predicciones para decidir los eventos posteriores.
