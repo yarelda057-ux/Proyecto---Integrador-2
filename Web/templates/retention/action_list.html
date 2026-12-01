@@ -13,6 +13,15 @@
         <a class="button primary" href="{% url 'retention:action_create' %}">Nueva acción</a>
     </div>
 
+    <form method="get" class="filter-form">
+        <label>Buscar<input class="search" type="search" name="q" value="{{ query }}" placeholder="Socio, DNI o responsable"></label>
+        <label>Acción<select class="select" name="type"><option value="">Todas</option>{% for value, label in type_options %}<option value="{{ value }}" {% if action_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Resultado<select class="select" name="result"><option value="">Todos</option>{% for value, label in result_options %}<option value="{{ value }}" {% if result == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Desde<input class="control" type="date" name="from" value="{{ date_from }}"></label>
+        <label>Hasta<input class="control" type="date" name="to" value="{{ date_to }}"></label>
+        <button class="button primary" type="submit">Filtrar</button><a class="button" href="{% url 'retention:action_list' %}">Limpiar</a>
+    </form>
+
     <section class="panel table-panel">
         <div class="table-wrap">
             <table>
@@ -47,5 +56,6 @@
                 </tbody>
             </table>
         </div>
+        {% include "components/pagination.html" %}
     </section>
 {% endblock %}

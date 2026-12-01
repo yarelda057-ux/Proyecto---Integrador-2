@@ -1,0 +1,24 @@
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Páginas de resultados">
+  <span class="pagination-summary">Página {{ page.number }} de {{ page.paginator.num_pages }} · {{ page.paginator.count }} registros</span>
+  {% if page.has_previous %}
+    <a class="button small" href="?page=1{% if page_query %}&{{ page_query }}{% endif %}">Primera</a>
+    <a class="button small" href="?page={{ page.previous_page_number }}{% if page_query %}&{{ page_query }}{% endif %}">Anterior</a>
+  {% endif %}
+  {% for number in page_numbers %}
+    {% if number == page.paginator.ELLIPSIS %}<span aria-hidden="true">…</span>
+    {% elif number == page.number %}<strong class="pagination-current" aria-current="page">{{ number }}</strong>
+    {% else %}<a class="button small" href="?page={{ number }}{% if page_query %}&{{ page_query }}{% endif %}">{{ number }}</a>{% endif %}
+  {% endfor %}
+  {% if page.has_next %}
+    <a class="button small" href="?page={{ page.next_page_number }}{% if page_query %}&{{ page_query }}{% endif %}">Siguiente</a>
+    <a class="button small" href="?page={{ page.paginator.num_pages }}{% if page_query %}&{{ page_query }}{% endif %}">Última</a>
+  {% endif %}
+  <form method="get" class="pagination-jump">
+    {% for key, value in page_filters %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label for="jump-{{ page.number }}">Ir a página</label>
+    <input id="jump-{{ page.number }}" type="number" name="page" min="1" max="{{ page.paginator.num_pages }}" value="{{ page.number }}" required>
+    <button class="button small" type="submit">Ir</button>
+  </form>
+</nav>
+{% endif %}

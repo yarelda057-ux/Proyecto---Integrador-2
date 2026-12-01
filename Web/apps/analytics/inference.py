@@ -54,7 +54,7 @@ def normalized_metrics(bundle):
             }
             for label in classes
         },
-        "source": "Prueba separada con datos simulados v2",
+        "source": "Evaluación separada con datos simulados v2",
     }
 
 

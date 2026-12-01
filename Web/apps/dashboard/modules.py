@@ -1,3 +1,4 @@
+from datetime import date
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -7,6 +8,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
+from apps.dashboard.pagination import pagination_context
 from apps.members import models as m
 from apps.analytics import models as a
 from apps.accounts.models import StaffUser
@@ -38,6 +40,33 @@ MODULES = {
 FIELD_LABELS = {"socio":"Socio", "membership":"Membresía a pagar", "plan":"Plan", "fitness_class":"Clase", "instructor":"Instructor", "session":"Sesión de clase", "prediction":"Predicción asociada", "model":"Modelo", "previous_membership":"Membresía anterior", "new_membership":"Nueva membresía", "authorized_by":"Autorizado por", "first_name":"Nombres", "last_name":"Apellidos", "is_active":"Activo", "role":"Rol", "target_months":"Meta de permanencia (meses)"}
 
 OBJECTIVES = {"adherencia":"adherence", "permanencia":"permanence", "abandono":"churn"}
+
+RELATED_SEARCH = {
+    "membresias": ("socio__dni", "socio__first_name", "socio__last_name", "plan__name"),
+    "pagos": ("socio__dni", "socio__first_name", "socio__last_name", "membership__plan__name"),
+    "ingresos": ("socio__dni", "socio__first_name", "socio__last_name"),
+    "cronograma": ("fitness_class__name", "instructor__dni", "instructor__first_name", "instructor__last_name"),
+    "reservas": ("socio__dni", "socio__first_name", "socio__last_name", "session__fitness_class__name"),
+    "uso-app": ("socio__dni", "socio__first_name", "socio__last_name"),
+    "reclamos": ("socio__dni", "socio__first_name", "socio__last_name"),
+    "cambios-plan": ("socio__dni", "socio__first_name", "socio__last_name", "new_membership__plan__name"),
+    "ejecuciones": ("model__algorithm", "model__dataset_version", "model__version"),
+}
+
+DATE_SEARCH = {
+    "socios": "joined_on", "membresias": "start_date", "pagos": "paid_on",
+    "ingresos": "checked_in_at__date", "cronograma": "starts_at__date",
+    "reservas": "reserved_at__date", "uso-app": "day", "reclamos": "created_at__date",
+    "cambios-plan": "effective_on", "ejecuciones": "period_end",
+    "modelos": "created_at__date", "personal": "date_joined__date",
+}
+
+
+def valid_date(value):
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
 
 def allowed(user, slug):
     if user.is_superuser or user.role == "admin":
@@ -116,13 +145,47 @@ def module(request, slug):
         qs = qs.filter(run__objective=OBJECTIVES[slug])
     query = request.GET.get("q", "").strip()
     if query:
-        condition = Q()
-        for field in model._meta.fields:
-            if field.get_internal_type() in ("CharField","EmailField","TextField"):
-                condition |= Q(**{field.name+"__icontains": query})
-        if any(f.name == "socio" for f in model._meta.fields):
-            condition |= Q(socio__dni__icontains=query) | Q(socio__first_name__icontains=query) | Q(socio__last_name__icontains=query)
-        qs = qs.filter(condition)
+        searchable = [field.name for field in model._meta.fields
+                      if field.get_internal_type() in ("CharField", "EmailField", "TextField")]
+        searchable += RELATED_SEARCH.get(slug, ())
+        for term in query.split():
+            condition = Q()
+            for field in searchable:
+                condition |= Q(**{field + "__icontains": term})
+            qs = qs.filter(condition)
+    state_field = next((name for name in ("status", "is_active", "role")
+                        if any(field.name == name for field in model._meta.fields)), None)
+    state = request.GET.get("state", "")
+    state_options = []
+    if state_field:
+        field = model._meta.get_field(state_field)
+        if state_field == "is_active":
+            state_options = [("1", "Activo"), ("0", "Inactivo")]
+            if state in ("0", "1"):
+                qs = qs.filter(is_active=state == "1")
+        else:
+            state_options = list(field.choices)
+            if state in dict(state_options):
+                qs = qs.filter(**{state_field: state})
+    extra_field = "role" if slug == "personal" else "objective" if slug in ("modelos", "ejecuciones") else None
+    extra_value = request.GET.get(extra_field, "") if extra_field else ""
+    extra_options = list(model._meta.get_field(extra_field).choices) if extra_field else []
+    if extra_value in dict(extra_options):
+        qs = qs.filter(**{extra_field: extra_value})
+    plan = request.GET.get("plan", "")
+    plan_options = list(m.Plan.objects.values_list("pk", "name")) if slug in ("membresias", "pagos") else []
+    if plan.isdecimal() and int(plan) in {pk for pk, _ in plan_options}:
+        qs = qs.filter(**{("plan_id" if slug == "membresias" else "membership__plan_id"): int(plan)})
+    date_lookup = DATE_SEARCH.get(slug)
+    date_from = valid_date(request.GET.get("from"))
+    date_to = valid_date(request.GET.get("to"))
+    if date_lookup and date_from:
+        qs = qs.filter(**{date_lookup + "__gte": date_from})
+    if date_lookup and date_to:
+        qs = qs.filter(**{date_lookup + "__lte": date_to})
+    order = request.GET.get("order", "newest")
+    if order not in ("newest", "oldest"):
+        order = "newest"
     instance = get_object_or_404(qs, pk=request.GET["editar"]) if request.GET.get("editar") else None
     can_cancel = slug == "cronograma" and instance and instance.status == "scheduled"
     original_status = getattr(instance, "status", None)
@@ -209,9 +272,18 @@ def module(request, slug):
                         form.add_error(None, "El registro entra en conflicto con otro existente.")
     elif request.method == "POST":
         raise PermissionDenied
-    page = Paginator(qs.order_by("-pk"),20).get_page(request.GET.get("page"))
+    order_field = date_lookup.split("__")[0] if date_lookup else "pk"
+    prefix = "" if order == "oldest" else "-"
+    order_fields = [prefix + order_field]
+    if order_field != "pk":
+        order_fields.append(prefix + "pk")
+    page = Paginator(qs.order_by(*order_fields),20).get_page(request.GET.get("page"))
     rows = [{"pk":obj.pk,"values":[display(obj,f) for f in fields], "attended":slug == "reservas" and obj.status == "attended", "can_attend":slug == "reservas" and obj.status == "reserved"} for obj in page]
     return render(request,"modules/list.html",dict(title=title,slug=slug,form=form,editing=instance,headers=[FIELD_LABELS.get(f, model._meta.get_field(f).verbose_name) for f in fields],rows=rows,page=page,query=query,writable=writable,prediction=slug in OBJECTIVES, can_cancel=can_cancel, locked=locked,
+        state_field=state_field, state=state, state_options=state_options, plan=plan, plan_options=plan_options,
+        extra_field=extra_field, extra_value=extra_value, extra_options=extra_options,
+        date_lookup=date_lookup, date_from=date_from, date_to=date_to, order=order,
+        **pagination_context(request, page),
         plan_prices={str(pk): str(price) if price is not None else None for pk,price in m.Plan.objects.values_list("pk","monthly_price")} if slug == "membresias" else {},
         membership_amounts={str(pk): str(amount) if amount is not None else None for pk,amount in m.Membership.objects.values_list("pk","agreed_amount")} if slug == "pagos" else {}))
 

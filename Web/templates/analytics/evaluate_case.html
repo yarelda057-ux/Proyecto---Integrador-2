@@ -2,12 +2,12 @@
 {% block title %}Evaluar caso · Smart Fit{% endblock %}
 {% block crumb %}Evaluar caso{% endblock %}
 {% block content %}
-<div class="page-head"><div><span class="eyebrow">ANÁLISIS INDIVIDUAL</span><h1>Evaluar caso</h1><p>Consulta de prueba de los tres modelos para un socio y una fecha de corte.</p></div></div>
+<div class="page-head"><div><span class="eyebrow">ANÁLISIS INDIVIDUAL</span><h1>Evaluar caso</h1><p>Consulta los tres modelos para un socio y una fecha de corte.</p></div></div>
 <p class="notice">Esta consulta usa los modelos activos y los registros disponibles. No crea predicciones oficiales ni modifica las estadísticas semanales. Las probabilidades provienen de datos simulados.</p>
-<div class="case-tabs"><a class="button {% if mode == 'registered' %}primary{% endif %}" href="{% url 'evaluate_case' %}">Socio registrado</a><a class="button {% if mode == 'manual' %}primary{% endif %}" href="{% url 'evaluate_case' %}?mode=manual">Caso simulado</a></div>
+<div class="case-tabs"><a class="button {% if mode == 'registered' %}primary{% endif %}" href="{% url 'evaluate_case' %}">Socio registrado</a><a class="button {% if mode == 'manual' %}primary{% endif %}" href="{% url 'evaluate_case' %}?mode=manual">Escenario hipotético</a></div>
 <section class="panel">
   {% if mode == 'manual' %}
-  <h2>Nuevo caso simulado</h2><p>Ingresa un historial resumido de al menos 30 días. Un socio recién inscrito sin ese historial todavía no es elegible. Los datos no se guardan.</p>
+  <h2>Nuevo escenario</h2><p>Ingresa un historial resumido de al menos 30 días. Un socio recién inscrito sin ese historial todavía no es elegible. Los datos no se guardan.</p>
   <form method="get" class="case-manual-form">
     <input type="hidden" name="mode" value="manual"><input type="hidden" name="manual_submit" value="1">
     <div class="field"><label for="manual-cutoff">Fecha de corte</label><input id="manual-cutoff" name="cutoff" type="date" max="{{ latest_cutoff|date:'Y-m-d' }}" value="{{ cutoff|date:'Y-m-d'|default:cutoff }}" required></div>
@@ -23,7 +23,7 @@
     <div class="field"><label for="manual-app">Usos de app en 30 días</label><input id="manual-app" name="uso_app_mes" type="number" min="0" max="30" value="{{ manual_values.uso_app_mes|default:'8' }}" required></div>
     <div class="field"><label for="manual-complaints">Reclamos en 180 días</label><input id="manual-complaints" name="reclamos_6m" type="number" min="0" max="6" value="{{ manual_values.reclamos_6m|default:'0' }}" required></div>
     <div class="field"><label for="manual-expiry">Días hasta vencer la membresía pagada</label><input id="manual-expiry" name="dias_para_vencimiento" type="number" min="-60" max="365" value="{{ manual_values.dias_para_vencimiento|default:'25' }}" required></div>
-    <div class="case-form-action"><button class="button primary" type="submit">Evaluar caso simulado</button></div>
+    <div class="case-form-action"><button class="button primary" type="submit">Evaluar escenario</button></div>
   </form>
   {% else %}
   <form method="get" class="case-form">
@@ -73,9 +73,9 @@
       <details class="case-technical"><summary>Ficha técnica y gráficos del modelo</summary>
         <p><strong>Algoritmo:</strong> {{ item.technical.algorithm }}</p>
         <div class="case-parameters">{% for parameter in item.technical.parameters %}<div><span>{{ parameter.0 }}</span><strong>{{ parameter.1 }}</strong></div>{% endfor %}</div>
-        <p><strong>Prueba temporal simulada:</strong> {{ item.technical.sample_count }} casos · Exactitud {{ item.technical.accuracy|floatformat:1 }} % · F1 macro {{ item.technical.f1_macro|floatformat:3 }} · Exactitud de entrenamiento {{ item.technical.train_accuracy|floatformat:1 }} %.</p>
-        <p class="case-muted">La matriz y la importancia muestran el rendimiento global en la prueba; las barras superiores muestran solo este caso. No son una explicación causal de la predicción.</p>
-        <h3>Matriz de confusión de prueba</h3>
+        <p><strong>Evaluación temporal con datos simulados:</strong> {{ item.technical.sample_count }} casos · Exactitud {{ item.technical.accuracy|floatformat:1 }} % · F1 macro {{ item.technical.f1_macro|floatformat:3 }} · Exactitud de entrenamiento {{ item.technical.train_accuracy|floatformat:1 }} %.</p>
+        <p class="case-muted">La matriz y la importancia muestran el rendimiento global en la evaluación; las barras superiores muestran solo este caso. No son una explicación causal de la predicción.</p>
+        <h3>Matriz de confusión de evaluación</h3>
         <div class="table-wrap"><table class="case-matrix"><thead><tr><th>Real \ Predicho</th>{% for label in item.technical.matrix_labels %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for matrix_row in item.technical.matrix_rows %}<tr><th>{{ matrix_row.label }}</th>{% for cell in matrix_row.cells %}<td style="--heat:{{ cell.heat }}%">{{ cell.count }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
         <h3>{{ item.technical.importance_kind }}</h3>
         {% for feature in item.technical.importance %}<div class="case-chart-row"><span>{{ feature.label }}</span><div class="case-chart-track"><div class="case-chart-fill" style="width:{{ feature.bar }}%"></div></div><b>{{ feature.value }}</b></div>{% endfor %}

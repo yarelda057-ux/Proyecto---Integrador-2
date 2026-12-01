@@ -8,6 +8,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from .models import PredictionRun, RelationshipDeparture
 from .outcomes import outcome_status, verify
+from apps.dashboard.pagination import pagination_context
 
 class DepartureForm(forms.ModelForm):
     class Meta:
@@ -67,10 +68,22 @@ def outcomes_page(request):
             except IntegrityError:
                 form.add_error(None, "Ya existe una baja para este socio en esa fecha.")
     predictions = run.predictions.select_related("socio", "feature_snapshot", "run__model", "observed_outcome") if run else []
-    rows = [(p, outcome_status(p)) for p in predictions]
-    hits = sum(info["comparison"] == "Acierto" for _, info in rows)
-    misses = sum(info["comparison"] == "Error" for _, info in rows)
+    all_rows = [(p, outcome_status(p)) for p in predictions]
+    hits = sum(info["comparison"] == "Acierto" for _, info in all_rows)
+    misses = sum(info["comparison"] == "Error" for _, info in all_rows)
+    query = request.GET.get("q", "").strip()
+    comparison = request.GET.get("comparison", "")
+    rows = all_rows
+    for term in query.split():
+        rows = [(p, info) for p, info in rows if term.casefold() in f"{p.socio.dni} {p.socio.first_name} {p.socio.last_name}".casefold()]
+    if comparison == "hit":
+        rows = [(p, info) for p, info in rows if info["comparison"] == "Acierto"]
+    elif comparison == "miss":
+        rows = [(p, info) for p, info in rows if info["comparison"] == "Error"]
+    elif comparison == "pending":
+        rows = [(p, info) for p, info in rows if info["status"].startswith("Pendiente")]
     page = Paginator(rows, 30).get_page(request.GET.get("page"))
     return render(request, "analytics/outcomes.html", dict(run=run, runs=runs, page=page,
-        hits=hits, misses=misses, comparable=hits+misses, form=form,
+        hits=hits, misses=misses, comparable=hits+misses, form=form, query=query, comparison=comparison,
+        **pagination_context(request, page),
         departures=RelationshipDeparture.objects.select_related("socio", "recorded_by")[:20]))

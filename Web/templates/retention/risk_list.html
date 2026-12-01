@@ -10,7 +10,7 @@
             <p>Socios ordenados según su evaluación más reciente.</p>
         </div>
     </div>
-    <form class="toolbar" method="get">
+    <form class="filter-form" method="get">
         <input class="search" type="search" name="q" value="{{ query }}"
             placeholder="Buscar por DNI o nombre">
         <select class="select" name="level">
@@ -19,7 +19,8 @@
             <option value="medium" {% if level == 'medium' %}selected{% endif %}>Medio</option>
             <option value="low" {% if level == 'low' %}selected{% endif %}>Bajo</option>
         </select>
-        <button class="button" type="submit">Filtrar</button>
+        <select class="select" name="plan" aria-label="Plan"><option value="">Todos los planes</option><option value="Smart" {% if plan == 'Smart' %}selected{% endif %}>Smart</option><option value="Black" {% if plan == 'Black' %}selected{% endif %}>Black</option></select>
+        <button class="button primary" type="submit">Filtrar</button><a class="button" href="{% url 'retention:risk_list' %}">Limpiar</a>
     </form>
     <section class="panel table-panel">
         <div class="table-wrap">
@@ -65,5 +66,6 @@
                 </tbody>
             </table>
         </div>
+        {% include "components/pagination.html" %}
     </section>
 {% endblock %}

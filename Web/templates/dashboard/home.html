@@ -55,8 +55,7 @@
                         {% for socio in high_risk %}
                             <tr>
                                 <td>
-                                    <span class="person">{{ socio.dni|default:"DNI pendiente" }}</span><span class="subtext">{{ socio.first_name }} {{
-                                    socio.last_name }}</span>
+                                    <span class="person">{{ socio.dni|default:"DNI pendiente" }}</span><span class="subtext">{{ socio.first_name }} {{ socio.last_name }}</span>
                                 </td>
                                 <td>{{ socio.latest_plan }}</td>
                                 <td><span class="badge high">Alto</span></td>

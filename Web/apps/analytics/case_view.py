@@ -119,7 +119,7 @@ def evaluate_case(request):
         except ValueError as exc:
             context["error"] = str(exc)
             return render(request, "analytics/evaluate_case.html", context)
-        context["case_title"] = "Caso simulado sin socio registrado"
+        context["case_title"] = "Escenario hipotético sin socio registrado"
         profile_name, profile_reason = behavioral_profile(manual_data[0])
         context["behavioral_profile"] = {"name": profile_name, "reason": profile_reason}
 

@@ -37,7 +37,7 @@ def people():
         # Three independent name indexes give every simulated member a distinct full name.
         surname_one=last[(i//10)%10]
         surname_two=last[((i//100)+(i//10)+1)%10]
-        result.append(dict(i=i,dni=str(96002000+i),first=first[i%10],last=f'{surname_one} {surname_two} (Prueba)',
+        result.append(dict(i=i,dni=str(96002000+i),first=first[i%10],last=f'{surname_one} {surname_two}',
             join=str(join),gender='F' if i%2==0 else 'M',born=str(date(1965+rng.randint(0,40),rng.randint(1,12),rng.randint(1,28))),
             profile=i%6,weekdays=rng.sample(range(7),[5,4,2,4,3,3][i%6]),hour=[7,12,18][i%3],
             plan='Black' if i%3==0 else 'Smart'))
@@ -88,12 +88,12 @@ class Command(BaseCommand):
                     if join>day:continue
                     socio,created=Socio.objects.get_or_create(dni=m['dni'],defaults=dict(first_name=m['first'],last_name=m['last'],
                         date_of_birth=date.fromisoformat(m['born']),gender=m['gender'],joined_on=join,
-                        email=f"demo.{m['i']:03d}@example.invalid",phone=f"9{10000000+m['i']:08d}",status='active',registered_by=actor))
+                        email=f"socio.{m['i']+1:03d}@socios.example",phone=f"9{10000000+m['i']:08d}",status='active',registered_by=actor))
                     departure=departure_on(m)
                     if departure and day>=departure:
                         if day==departure:
                             departure_record,_=RelationshipDeparture.objects.get_or_create(socio=socio,effective_on=day,
-                                defaults=dict(reason='Baja definitiva simulada: asistencia reducida y decisión de no continuar.',recorded_by=actor))
+                                defaults=dict(reason='Asistencia reducida y decisión de no continuar.',recorded_by=actor))
                             RelationshipDeparture.objects.filter(pk=departure_record.pk).update(created_at=at(day,20))
                             Membership.objects.filter(socio=socio,status='active').update(status='cancelled')
                             socio.status='inactive'
@@ -110,17 +110,17 @@ class Command(BaseCommand):
                         Membership.objects.filter(pk=member.pk).update(created_at=at(day,6))
                         if m['profile']==5 and day!=join:
                             Payment.objects.create(socio=socio,membership=member,paid_on=day,amount=chosen.monthly_price,
-                                status='rejected',rejection_reason='Simulado: primer intento no aprobado.',recorded_by=actor)
+                                status='rejected',rejection_reason='Primer intento no aprobado.',recorded_by=actor)
                         Payment.objects.create(socio=socio,membership=member,paid_on=day,amount=chosen.monthly_price,status='paid',recorded_by=actor)
                         old=Membership.objects.filter(socio=socio).exclude(pk=member.pk).order_by('-start_date').first()
                         if old and old.plan_id!=member.plan_id:
                             change=PlanChange.objects.create(socio=socio,previous_membership=old,new_membership=member,
-                                authorized_by=actor,effective_on=day,reason='Cambio al renovar; escenario académico.')
+                                authorized_by=actor,effective_on=day,reason='Cambio de plan al renovar.')
                             PlanChange.objects.filter(pk=change.pk).update(authorized_at=at(day,6))
                 slots=[]
                 if day.weekday()!=6:
                     for idx,hour in enumerate((7,12,18)):
-                        klass=FitnessClass.objects.get(name=['Cycling','Funcional','Yoga'][idx]+' · Julio')
+                        klass=FitnessClass.objects.get(name=['Cycling','Funcional','Yoga'][idx])
                         trainer=Instructor.objects.get(dni=str(96008000+idx))
                         slots.append(ClassSession.objects.create(fitness_class=klass,instructor=trainer,
                             starts_at=at(day,hour),ends_at=at(day,hour,50),capacity=25,status='completed'))
@@ -149,7 +149,7 @@ class Command(BaseCommand):
                             ClassReservation.objects.filter(pk=reservation.pk).update(reserved_at=at(day,6,5))
                             seats[session.pk]+=1
                     if eligible and roll(m['i'],day,'complaint')<.0025:
-                        Complaint.objects.create(socio=socio,created_at=at(day,20),description='Simulado: consulta sobre aforo o equipos.',
+                        Complaint.objects.create(socio=socio,created_at=at(day,20),description='Consulta sobre aforo o equipos.',
                             status='resolved',recorded_by=actor)
                 DailyAppUsage.objects.bulk_create(apps)
                 GymAttendance.objects.bulk_create(entries)
